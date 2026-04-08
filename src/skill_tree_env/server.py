@@ -32,6 +32,15 @@ app = FastAPI(
 _env = SkillTreeEnv()
 
 
+@app.get("/")
+def root() -> dict:
+    return {
+        "name": "Adaptive Skill Tree Curriculum Engine",
+        "status": "ok",
+        "endpoints": ["/reset", "/step", "/state", "/tasks", "/health"],
+        "docs": "/docs",
+    }
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
