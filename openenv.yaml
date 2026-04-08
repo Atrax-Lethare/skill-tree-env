@@ -1,0 +1,87 @@
+name: skill_tree_env
+version: 0.1.0
+description: >
+  Adaptive Skill Tree Curriculum Engine. Simulates a learner with Ebbinghaus
+  memory decay, cognitive load, and frustration. The RL agent acts as the tutor
+  and chooses among INTRODUCE / PRACTICE / REVIEW / BREAK actions to maximize
+  long-term mastery without burning the student out.
+authors:
+  - Skill Tree Env Contributors
+license: Apache-2.0
+tags:
+  - openenv
+  - rl
+  - education
+  - tutoring
+  - curriculum-learning
+
+# Server entrypoint (Docker image listens on $PORT, default 7860)
+server:
+  image: python:3.11-slim
+  port: 7860
+  endpoints:
+    reset:  POST /reset
+    step:   POST /step
+    state:  GET  /state
+    health: GET  /health
+    tasks:  GET  /tasks
+
+# Typed model schemas (for documentation; full Pydantic models live in src/skill_tree_env/models.py)
+action_space:
+  type: structured
+  schema:
+    type: enum [INTRODUCE, PRACTICE, REVIEW, BREAK]
+    skill_id: str (optional, required for non-BREAK actions)
+    difficulty: float in [0, 1] (optional, for PRACTICE only)
+
+observation_space:
+  type: structured
+  fields:
+    task_name: str
+    step: int
+    max_steps: int
+    skills: list[SkillState]    # per-skill proficiency, retention, stability, flags
+    frustration: float in [0, 1]
+    fatigue: float in [0, 1]
+    avg_mastery: float in [0, 1]
+    n_mastered: int
+    n_total: int
+    last_action_valid: bool
+    last_action_error: str | null
+    student_quit: bool
+
+reward:
+  type: dense
+  range: unbounded (typical per-step in [-5, +3])
+  components:
+    - mastery_gain
+    - new_mastered_bonus
+    - spaced_review_bonus
+    - frustration_penalty
+    - invalid_action_penalty
+    - time_cost
+    - quit_penalty
+    - all_mastered_bonus
+
+tasks:
+  - name: linear_chain
+    difficulty: easy
+    description: 5 arithmetic skills in a strict prereq chain. Patient student.
+    max_steps: 50
+  - name: branching_tree
+    difficulty: medium
+    description: 10 skills in a branching DAG. Tests use of spaced review.
+    max_steps: 50
+  - name: fragile_learner
+    difficulty: hard
+    description: 15 Python skills, fragile/easily-frustrated student, fast decay.
+    max_steps: 50
+
+inference:
+  script: inference.py
+  log_format: "[START]/[STEP]/[END]"
+  env_vars:
+    - API_BASE_URL
+    - MODEL_NAME
+    - HF_TOKEN
+    - SKILL_TREE_URL
