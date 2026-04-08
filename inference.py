@@ -23,6 +23,9 @@ from typing import List, Optional
 
 from openai import OpenAI
 
+from dotenv import load_dotenv
+load_dotenv()
+
 # Make sibling client/ importable
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "client"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
@@ -34,7 +37,7 @@ from skill_tree_env.models import Action, ActionType  # noqa: E402
 
 API_BASE_URL = os.getenv("API_BASE_URL") or "https://router.huggingface.co/v1"
 MODEL_NAME = os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"
-API_KEY = os.getenv("HF_TOKEN") or os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY") or "dummy"
+API_KEY = os.getenv("HF_TOKEN") or os.getenv("API_KEY")
 
 SKILL_TREE_URL = os.getenv("SKILL_TREE_URL")
 LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME") or os.getenv("IMAGE_NAME")
